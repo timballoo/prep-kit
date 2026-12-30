@@ -1,0 +1,45 @@
+title = "timballoo prep kit gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dependencies, local-only state, examples, docs and generated artefacts"
+paths = [
+  # Dependencies and vendored assets
+  '''(?i)(^|/)vendor/''',
+  '''(?i)(^|/)node_modules/''',
+  '''(?i)(^|/)assets/vendors/''',
+  # Local-only secrets/state that are gitignored but may be present in a working tree
+  '''(?i)(^|/)private/''',
+  '''(?i)(^|/)backups?/''',
+  '''(?i)(^|/)logs?/''',
+  '''(?i)(^|/)reports?/''',
+  '''(?i)(^|/)runtime/''',
+  '''(?i)(^|/)\.previews/''',
+  '''(?i)(^|/)\.trash/''',
+  '''(?i)(^|/)\.scannerwork/''',
+  '''(?i)(^|/)playwright-report/''',
+  '''(?i)(^|/)test-results/''',
+  # Placeholder / policy files explicitly committed
+  '''(?i)secrets\.example\.php$''',
+  '''(?i)(^|/)\.env\.example$''',
+  # Lockfiles
+  '''(?i)(^|/)package-lock\.json$''',
+  '''(?i)(^|/)composer\.lock$''',
+  # Binary documents
+  '''(?i)\.(docx|xlsx|pdf|pptx|png|jpe?g|gif|webp|ico|zip|gz|zst)$''',
+]
+# Nutrition/nutrient lookup keys (e.g. 'key' => 'vitamin_c_mg') trip the
+# generic-api-key rule but are public identifiers, not credentials.
+regexes = [
+  # Nutrition/nutrient lookup keys (e.g. 'key' => 'vitamin_c_mg').
+  '''(?i)^(?:(?:vitamin[-_][a-z0-9]+|thiamin|riboflavin|niacin|folate|omega[-_]3|potassium|iron|calcium|magnesium|zinc|selenium)(?:_[a-z0-9]+)*|nonexistent_[a-z0-9_]+)$''',
+  # MEERTEC planning horizon keys / local-storage keys / fund landing id.
+  '''^(?:quick[_-]win[_-]90d|medium[_-]3[_-]12m|strategic[_-]12m[_-]plus|meertec\.itil5\.maturity\.v1)$''',
+  '''^22052c1b73f34f1a806b67260dea5ff1$''',
+  # Placeholder in mailtest docs examples.
+  '''^PROTON_INBOUND_ENABLED=true$''',
+  # Test-fixture base64 SPKI public keys (not private keys).
+  '''^(?:MII[A-Za-z0-9+/]{40,}|MIGf[A-Za-z0-9+/]{40,})={0,2}$''',
+]

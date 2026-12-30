@@ -1,0 +1,79 @@
+rules:
+  - id: php-sql-request-data
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Request data is interpolated or concatenated directly into SQL passed to
+      exec()/query()/prepare(). Use prepared statements with bound parameters.
+    pattern-regex: |-
+      ->\s*(?:exec|query|prepare)\s*\([^\n]*\$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b
+
+  - id: php-unserialize-request
+    languages: [php]
+    severity: ERROR
+    message: >-
+      unserialize() on request data allows PHP object injection. Use
+      json_decode() or unserialize($data, ['allowed_classes' => false]).
+    pattern-regex: |-
+      \bunserialize\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)
+
+  - id: php-echo-request-direct
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Request data echoed directly into HTML. Escape it with htmlspecialchars()
+      (or the project's escaping helper) before output.
+    pattern-regex: |-
+      \becho\s+\$_(?:GET|POST|REQUEST|COOKIE|SERVER)\b
+
+  - id: php-include-request
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Including a file path taken directly from request data enables local
+      file inclusion. Resolve against an allowlist.
+    pattern-regex: |-
+      \b(?:include|include_once|require|require_once)\s*\(?\s*\$_(?:GET|POST|REQUEST|COOKIE)
+
+  - id: php-eval-request
+    languages: [php]
+    severity: ERROR
+    message: >-
+      eval() on request data allows arbitrary code execution.
+    pattern-regex: |-
+      \beval\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)
+
+  - id: js-dangerous-html-sink
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Untrusted URL data written to an HTML sink (innerHTML/outerHTML/
+      insertAdjacentHTML). Use textContent or sanitise the value first.
+    pattern-regex: |-
+      \.(?:innerHTML|outerHTML)\s*=\s*(?:location\.|document\.(?:URL|referrer)|window\.name)|insertAdjacentHTML\s*\([^,]+,\s*(?:location\.|document\.(?:URL|referrer))
+
+  - id: python-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: >-
+      subprocess call with shell=True. Pass an argument list without a shell
+      unless the command is a fixed literal string.
+    pattern-regex: |-
+      (?s)\bsubprocess\.(?:run|call|check_call|check_output|Popen)\s*\([^)]*shell\s*=\s*True
+
+  - id: python-eval-request
+    languages: [python]
+    severity: ERROR
+    message: >-
+      eval()/exec() on external input allows arbitrary code execution.
+    pattern-regex: |-
+      \b(?:eval|exec)\s*\(\s*(?:input\s*\(|sys\.argv|os\.environ|request\.)
+
+  - id: shell-curl-pipe-shell
+    languages: [bash]
+    severity: ERROR
+    message: >-
+      Downloading a script and piping it straight into a shell executes
+      unverified remote code.
+    pattern-regex: |-
+      \b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba)?sh\b
