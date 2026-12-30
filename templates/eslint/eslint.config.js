@@ -60,8 +60,8 @@ export default [
     },
   },
   {
-    // ES modules (e.g. MEERTEC explorer UI) use import/export syntax.
-    files: ['**/explorer/js/**/*.js'],
+    // Example override for a folder of ES modules (repos copy and tailor this).
+    files: ['**/js/modules/**/*.js'],
     languageOptions: {
       sourceType: 'module',
     },
